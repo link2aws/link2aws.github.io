@@ -20,6 +20,13 @@
 
     "arn:aws:route53:::UNSUPPORTED/12345ABCDEFGHI": null,
 
+    "arn:aws:constructor:::name:x": null,
+    "arn:aws:constructor:::keys:x": null,
+    "arn:aws:__proto__:::toString:x": null,
+    "arn:aws:s3:::constructor:x": null,
+    "arn:aws:s3:::toString:x": null,
+    "arn:aws:s3:::__proto__:x": null,
+
     "arn:aws:acm:us-east-1:123456789012:UNSUPPORTED/1f6ee793-4064-4a10-9567-f03875640b35": null,
 
     "arn:aws:ec2:us-east-1:123456789012:UNSUPPORTED/1234": null,
