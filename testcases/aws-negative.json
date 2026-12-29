@@ -16,6 +16,8 @@
 
     "arn:aws:iam::123456789012:UNSUPPORTED/test": null,
 
+    "arn:aws:amplify:sa-east-1:384862141196:apps/abcdefgh1234": null,
+
     "arn:aws:s3:::UNSUPPORTED:abcdefgh1234": null,
 
     "arn:aws:route53:::UNSUPPORTED/12345ABCDEFGHI": null,

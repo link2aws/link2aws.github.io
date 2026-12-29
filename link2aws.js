@@ -247,7 +247,9 @@ class ARN {
                         ].replace(/^0+/, "");
                         return `https://${this.region}.${this.console}/amplify/home?region=${this.region}#/${appID}/${branch}/${job}`;
                     }
-                    return null;
+                    throw Error(
+                        `AWS service ${this.service} resource type ${this.resource_type} only supported for build jobs`,
+                    );
                 },
             },
             "apigateway": {
