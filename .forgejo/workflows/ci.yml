@@ -8,7 +8,7 @@ on:
 jobs:
   test:
     runs-on: docker
-    container: data.forgejo.org/oci/node:20-bookworm
+    container: data.forgejo.org/oci/node:24-bookworm
     steps:
       - uses: https://data.forgejo.org/actions/checkout@v7
       - run: npm ci

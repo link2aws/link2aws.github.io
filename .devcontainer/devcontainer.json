@@ -1,0 +1,5 @@
+{
+    "name": "link2aws",
+    "image": "node:24-bookworm",
+    "postCreateCommand": "npm ci"
+}

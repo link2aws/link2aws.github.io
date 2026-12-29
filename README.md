@@ -77,6 +77,15 @@ Pull requests welcome!
     - ...where we should take a string (e.g. bad or unsupported ARN) and throw an exception: `testcases/aws-negative.json`
     - ...for corner cases not specific to AWS, such as whitespace handling: `testcases/string.json`
 
+#### Set up a development environment
+
+Use the [dev container](https://containers.dev/), either from your editor or with the [CLI](https://github.com/devcontainers/cli):
+
+```
+devcontainer up --workspace-folder .
+devcontainer exec --workspace-folder . npm test
+```
+
 #### Format code
 
 We use [Prettier](https://prettier.io/). CI checks that code is formatted.
