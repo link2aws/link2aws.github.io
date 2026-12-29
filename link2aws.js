@@ -159,6 +159,18 @@ class ARN {
         return this.resource.substr(0, this.resource.lastIndexOf("/"));
     }
 
+    get ecsCluster() {
+        // ECS service and task ARNs in the old format don't contain the cluster
+        // name, which the link needs.
+        // https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-account-settings.html#ecs-resource-ids
+        if (!this.pathAllButLast) {
+            throw Error(
+                `ECS ${this.resource_type} ARN has no cluster name (old ARN format)`,
+            );
+        }
+        return this.pathAllButLast;
+    }
+
     get pathLast() {
         // Example: "aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport" -> "AWSServiceRoleForSupport"
         return this.resource.substr(
@@ -624,9 +636,9 @@ class ARN {
                     `https://${this.region}.${this.console}/ecs/v2/clusters/${this.resource}?region=${this.region}`,
                 "container-instance": null,
                 "service": () =>
-                    `https://${this.region}.${this.console}/ecs/v2/clusters/${this.pathAllButLast}/services/${this.pathLast}?region=${this.region}`,
+                    `https://${this.region}.${this.console}/ecs/v2/clusters/${this.ecsCluster}/services/${this.pathLast}?region=${this.region}`,
                 "task": () =>
-                    `https://${this.region}.${this.console}/ecs/v2/clusters/${this.pathAllButLast}/tasks/${this.pathLast}?region=${this.region}`,
+                    `https://${this.region}.${this.console}/ecs/v2/clusters/${this.ecsCluster}/tasks/${this.pathLast}?region=${this.region}`,
                 "task-definition": () =>
                     `https://${this.region}.${this.console}/ecs/v2/task-definitions/${this.resource}/${this.resource_revision}?region=${this.region}`,
                 "task-set": null,
