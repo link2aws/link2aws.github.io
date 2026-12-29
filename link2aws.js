@@ -131,6 +131,19 @@ class ARN {
         }
     }
 
+    // End of the AWS service endpoint hostnames, e.g. sqs.us-east-1.[amazonaws.com]
+    get serviceEndpointSuffix() {
+        switch (this.partition) {
+            case "aws":
+            case "aws-us-gov":
+                return `amazonaws.com`;
+            case "aws-cn":
+                return `amazonaws.com.cn`;
+            default:
+                throw Error(`Bad/unsupported AWS partition: ${this.partition}`);
+        }
+    }
+
     get qualifiers() {
         return this.resource.split(":");
     }
@@ -863,7 +876,7 @@ class ARN {
             "kinesis": {
                 // Amazon Kinesis
                 "stream": () =>
-                    `https://${this.region}.console.aws.amazon.com/kinesis/home?region=${this.region}#/streams/details/${this.resource}/details`,
+                    `https://${this.region}.${this.console}/kinesis/home?region=${this.region}#/streams/details/${this.resource}/details`,
             },
             "kinesisanalytics": {
                 // Amazon Kinesis Analytics V2
@@ -1269,7 +1282,7 @@ class ARN {
             "sqs": {
                 // Amazon SQS
                 "": () =>
-                    `https://${this.region}.${this.console}/sqs/v2/home?region=${this.region}#/queues/https%3A%2F%2Fsqs.${this.region}.amazonaws.com%2F${this.account}%2F${this.resource}`,
+                    `https://${this.region}.${this.console}/sqs/v2/home?region=${this.region}#/queues/https%3A%2F%2Fsqs.${this.region}.${this.serviceEndpointSuffix}%2F${this.account}%2F${this.resource}`,
             },
             "ssm": {
                 // AWS Systems Manager
