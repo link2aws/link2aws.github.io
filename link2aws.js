@@ -96,6 +96,11 @@ class ARN {
             throw Error(`Bad region: "${this.region}"`);
         }
 
+        // Same for the account, which some links also use as a subdomain.
+        if (!/^[a-z0-9-]*$/.test(this.account)) {
+            throw Error(`Bad account: "${this.account}"`);
+        }
+
         this._linkTemplates = this._getLinkTemplates();
     }
 
