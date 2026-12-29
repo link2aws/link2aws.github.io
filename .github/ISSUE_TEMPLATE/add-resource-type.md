@@ -1,17 +1,16 @@
 ---
 name: Add resource type
 about: Request support for a new AWS service or resource type
-title: 'New resource type: <type>'
-labels: ''
-assignees: ''
-
+title: "New resource type: <type>"
+labels: ""
+assignees: ""
 ---
 
 Info:
 
-* ARN: 
-* AWS console URL for above ARN: 
-* Screenshot of AWS console at above URL:   <!-- optional! but useful especially if resource cannot be created for free -->
+- ARN:
+- AWS console URL for above ARN:
+- Screenshot of AWS console at above URL: <!-- optional! but useful especially if resource cannot be created for free -->
 
 <!--
 Notes:
