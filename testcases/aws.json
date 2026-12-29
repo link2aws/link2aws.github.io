@@ -3,10 +3,12 @@
     "arn:aws-us-gov:iam::123456789012:user/test": "https://console.amazonaws-us-gov.com/iam/home?#/users/test",
 
     "arn:aws:access-analyzer:us-west-1:123456789012:analyzer/ConsoleAnalyzer-a1e73456-f62e-4803-abc0-df02b4241122": "https://us-west-1.console.aws.amazon.com/access-analyzer/home?region=us-west-1#/analyzer/ConsoleAnalyzer-a1e73456-f62e-4803-abc0-df02b4241122",
+    "arn:aws:access-analyzer:us-west-1:123456789012:analyzer/my-analyzer/archive-rule/my-rule": "https://us-west-1.console.aws.amazon.com/access-analyzer/home?region=us-west-1#/analyzer/my-analyzer",
 
     "arn:aws:acm:us-east-1:123456789012:certificate/1f6ee793-4064-4a10-9567-f03875640b35": "https://console.aws.amazon.com/acm/home?region=us-east-1#/certificates/1f6ee793-4064-4a10-9567-f03875640b35",
 
     "arn:aws:apigateway:us-west-1::/restapis/abc123defg": "https://us-west-1.console.aws.amazon.com/apigateway/main/apis/abc123defg/resources?api=abc123defg&region=us-west-1",
+    "arn:aws:apigateway:us-west-1::/restapis/abc123defg/stages/prod": "https://us-west-1.console.aws.amazon.com/apigateway/main/apis/abc123defg/resources?api=abc123defg&region=us-west-1",
 
     "arn:aws:ec2:us-west-1:136693071363:image/ami-0851c4af3ebd71c35": "https://us-west-1.console.aws.amazon.com/ec2/home?region=us-west-1#ImageDetails:imageId=ami-0851c4af3ebd71c35",
     "arn:aws:ec2:us-east-1:123456789012:instance/1234": "https://us-east-1.console.aws.amazon.com/ec2/home?region=us-east-1#InstanceDetails:instanceId=1234",
@@ -21,6 +23,7 @@
     "arn:aws:ec2:us-east-1:123456789012:vpc-endpoint/vpce-123456": "https://us-east-1.console.aws.amazon.com/vpcconsole/home?region=us-east-1#EndpointDetails:vpcEndpointId=vpce-123456",
 
     "arn:aws:ecr:us-east-1:123456789012:repository/test-repository": "https://us-east-1.console.aws.amazon.com/ecr/repositories/private/123456789012/test-repository",
+    "arn:aws:ecr:us-east-1:123456789012:repository/team/test-repository": "https://us-east-1.console.aws.amazon.com/ecr/repositories/private/123456789012/team/test-repository",
 
     "arn:aws:ecs:us-east-1:123456789012:cluster/mycluster": "https://us-east-1.console.aws.amazon.com/ecs/v2/clusters/mycluster?region=us-east-1",
     "arn:aws:ecs:us-east-1:123456789012:task/mycluster/581a40b2431e6c9c23834b0760666c36": "https://us-east-1.console.aws.amazon.com/ecs/v2/clusters/mycluster/tasks/581a40b2431e6c9c23834b0760666c36?region=us-east-1",
@@ -29,20 +32,27 @@
     "arn:aws:ecs:us-east-1:123456789012:task-definition/mytask": "https://us-east-1.console.aws.amazon.com/ecs/v2/task-definitions/mytask/?region=us-east-1",
 
     "arn:aws:dynamodb:us-east-1:123456789012:table/test": "https://us-east-1.console.aws.amazon.com/dynamodbv2/home?region=us-east-1#table?name=test",
+    "arn:aws:dynamodb:us-east-1:123456789012:table/test/stream/2015-05-11T21:21:33.291": "https://us-east-1.console.aws.amazon.com/dynamodbv2/home?region=us-east-1#table?name=test",
 
     "arn:aws:iam::123456789012:oidc-provider/samples.auth0.com/authorize": "https://console.aws.amazon.com/iam/home?#/providers/arn:aws:iam::123456789012:oidc-provider/samples.auth0.com/authorize",
     "arn:aws:iam::aws:policy/AdministratorAccess": "https://console.aws.amazon.com/iam/home?#/policies/arn:aws:iam::aws:policy/AdministratorAccess",
     "arn:aws:iam::123456789012:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport": "https://console.aws.amazon.com/iam/home?#/roles/AWSServiceRoleForSupport",
     "arn:aws:iam::123456789012:user/test": "https://console.aws.amazon.com/iam/home?#/users/test",
+    "arn:aws:iam::123456789012:user/division_abc/subdivision_xyz/Jane": "https://console.aws.amazon.com/iam/home?#/users/Jane",
     "arn:aws:iam::123456789012:group/devs": "https://console.aws.amazon.com/iamv2/home#/groups/details/devs",
 
     "arn:aws:lambda:us-west-1:123456789012:function:my-lambda": "https://us-west-1.console.aws.amazon.com/lambda/home?region=us-west-1#/functions/my-lambda",
+    "arn:aws:lambda:us-west-1:123456789012:function:my-lambda:*": "https://us-west-1.console.aws.amazon.com/lambda/home?region=us-west-1#/functions/my-lambda",
+    "arn:aws:lambda:us-west-1:123456789012:function:my-lambda:live": "https://us-west-1.console.aws.amazon.com/lambda/home?region=us-west-1#/functions/my-lambda/aliases/live",
+    "arn:aws:lambda:us-west-1:123456789012:function:my-lambda:3/durable-execution/my-execution/a1b2c3": "https://us-west-1.console.aws.amazon.com/lambda/home?region=us-west-1#/functions/my-lambda/versions/3",
     "arn:aws:lambda:us-west-1:123456789012:layer:test": "https://us-west-1.console.aws.amazon.com/lambda/home?region=us-west-1#/layers/test/versions/1",
     "arn:aws:lambda:us-west-1:123456789012:layer:test:123": "https://us-west-1.console.aws.amazon.com/lambda/home?region=us-west-1#/layers/test/versions/123",
 
     "arn:aws:logs:us-east-1:123456789012:log-group:/aws/lambda/SomeStack-ListResourcesForRule1234A123-12345678ABCD:*": "https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logsV2:log-groups/log-group/$252Faws$252Flambda$252FSomeStack-ListResourcesForRule1234A123-12345678ABCD",
     "arn:aws:logs:us-east-2:123456789012:log-group:/aws/lambda/dev-hello:*": "https://us-east-2.console.aws.amazon.com/cloudwatch/home?region=us-east-2#logsV2:log-groups/log-group/$252Faws$252Flambda$252Fdev-hello",
     "arn:aws:logs:us-east-2:123456789012:log-group:test00_11-22/33.44#55:*": "https://us-east-2.console.aws.amazon.com/cloudwatch/home?region=us-east-2#logsV2:log-groups/log-group/test00_11-22$252F33.44$252355",
+    "arn:aws:logs:us-west-2:123456789012:log-group:group:log-stream:stream/0103e0e7-52aa-4a3d-81dd-bfc27226fa54": "https://us-west-2.console.aws.amazon.com/cloudwatch/home?region=us-west-2#logsV2:log-groups/log-group/group/log-events/stream$252F0103e0e7-52aa-4a3d-81dd-bfc27226fa54",
+    "arn:aws:logs:us-west-2:123456789012:log-group:group:log-stream:*": "https://us-west-2.console.aws.amazon.com/cloudwatch/home?region=us-west-2#logsV2:log-groups/log-group/group",
 
     "arn:aws:medialive:eu-west-1:123456789012:channel:5317689": "https://eu-west-1.console.aws.amazon.com/medialive/home?region=eu-west-1#/channels/5317689",
 
@@ -71,6 +81,7 @@
     "arn:aws:cloudfront::123456789012:distribution/E2YDLZ26QPSF11": "https://console.aws.amazon.com/cloudfront/v4/home#/distributions/E2YDLZ26QPSF11",
 
     "arn:aws:autoscaling:us-east-1:123456789012:autoScalingGroup:034d7396-90f3-r8si-88f5-ff1dcc0eb80e:autoScalingGroupName/test": "https://us-east-1.console.aws.amazon.com/ec2/home?region=us-east-1#AutoScalingGroupDetails:id=test;view=details",
+    "arn:aws:autoscaling:us-east-1:123456789012:autoScalingGroup:034d7396-90f3-r8si-88f5-ff1dcc0eb80e:autoScalingGroupName/team/test": "https://us-east-1.console.aws.amazon.com/ec2/home?region=us-east-1#AutoScalingGroupDetails:id=team/test;view=details",
 
     "arn:aws:wafv2:us-east-1:123456789012:global/webacl/test/f8234ecc-8990-4e63-b25a-ec36764b7701": "https://console.aws.amazon.com/wafv2/homev2/web-acl/test/f8234ecc-8990-4e63-b25a-ec36764b7701/overview?region=global",
     "arn:aws:wafv2:us-east-1:123456789012:regional/webacl/test/0089db7f-b629-4ba6-bdad-8b2f3ec31c86": "https://console.aws.amazon.com/wafv2/homev2/web-acl/test/0089db7f-b629-4ba6-bdad-8b2f3ec31c86/overview?region=us-east-1",
@@ -90,6 +101,7 @@
     "arn:aws:eks:us-east-1:123456789012:nodegroup/test-cluster/test-workers/a2c51527-da50-031f-1130-c5d5d77be06c": "https://console.aws.amazon.com/eks/home?region=us-east-1#/clusters/test-cluster/nodegroups/test-workers",
     "arn:aws:elasticbeanstalk:us-east-1:123456789012:environment/test-app/test-env": "https://us-east-1.console.aws.amazon.com/elasticbeanstalk/home?region=us-east-1#/environments",
     "arn:aws:es:us-east-1:123456789012:domain/test-domain": "https://us-east-1.console.aws.amazon.com/aos/home?region=us-east-1#opensearch/domains/test-domain",
+    "arn:aws:es:us-east-1:123456789012:domain/test-domain/commerce-data/_search": "https://us-east-1.console.aws.amazon.com/aos/home?region=us-east-1#opensearch/domains/test-domain",
 
     "arn:aws:elasticloadbalancing:us-east-1:1234:loadbalancer/net/k8s-devops-ingressn-5a6b7c/8d9e0f": "https://us-east-1.console.aws.amazon.com/ec2/home?region=us-east-1#LoadBalancer:loadBalancerArn=arn:aws:elasticloadbalancing:us-east-1:1234:loadbalancer/net/k8s-devops-ingressn-5a6b7c/8d9e0f",
     "arn:aws:elasticloadbalancing:us-west-2:123456789:targetgroup/tg-name-foobar/a742c3cc4b241c06": "https://123456789.us-west-2.console.aws.amazon.com/ec2/home?region=us-west-2#TargetGroup:targetGroupArn=arn:aws:elasticloadbalancing:us-west-2:123456789:targetgroup/tg-name-foobar/a742c3cc4b241c06",
@@ -99,6 +111,7 @@
     "arn:aws:firehose:us-east-1:123456789012:deliverystream/test-stream": "https://console.aws.amazon.com/firehose/home?region=us-east-1#/details/test-stream/monitoring",
     "arn:aws:glue:us-east-1:123456789012:job/test-job": "https://us-east-1.console.aws.amazon.com/gluestudio/home?region=us-east-1#/editor/job/test-job/script",
     "arn:aws:kinesis:us-east-1:123456789012:stream/test-stream": "https://us-east-1.console.aws.amazon.com/kinesis/home?region=us-east-1#/streams/details/test-stream/details",
+    "arn:aws:kinesis:us-east-1:123456789012:stream/test-stream/consumer/my-consumer:1674696300": "https://us-east-1.console.aws.amazon.com/kinesis/home?region=us-east-1#/streams/details/test-stream/details",
     "arn:aws-cn:kinesis:cn-north-1:123456789012:stream/test-stream": "https://cn-north-1.console.amazonaws.cn/kinesis/home?region=cn-north-1#/streams/details/test-stream/details",
     "arn:aws-us-gov:kinesis:us-gov-west-1:123456789012:stream/test-stream": "https://us-gov-west-1.console.amazonaws-us-gov.com/kinesis/home?region=us-gov-west-1#/streams/details/test-stream/details",
 
