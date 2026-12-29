@@ -148,6 +148,12 @@ class ARN {
         return this.resource.split(":");
     }
 
+    get pathFirst() {
+        // For resources whose own name cannot contain slashes, but whose ARN can have sub-resources appended.
+        // Example: "my-table/index/my-index" -> "my-table"
+        return this.resource.split("/")[0];
+    }
+
     get pathAllButLast() {
         // Example: "aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport" -> "aws-service-role/support.amazonaws.com"
         return this.resource.substr(0, this.resource.lastIndexOf("/"));
@@ -206,7 +212,7 @@ class ARN {
             "access-analyzer": {
                 // IAM Access Analyzer
                 "analyzer": () =>
-                    `https://${this.region}.${this.console}/access-analyzer/home?region=${this.region}#/analyzer/${this.resource}`,
+                    `https://${this.region}.${this.console}/access-analyzer/home?region=${this.region}#/analyzer/${this.pathFirst}`,
             },
             "acm": {
                 // AWS Certificate Manager
@@ -235,7 +241,7 @@ class ARN {
             "apigateway": {
                 // Manage Amazon API Gateway
                 "restapis": () =>
-                    `https://${this.region}.${this.console}/apigateway/main/apis/${this.resource}/resources?api=${this.resource}&region=${this.region}`,
+                    `https://${this.region}.${this.console}/apigateway/main/apis/${this.pathFirst}/resources?api=${this.pathFirst}&region=${this.region}`,
             },
             "appconfig": {
                 // AWS AppConfig
@@ -280,7 +286,10 @@ class ARN {
             "autoscaling": {
                 // Amazon EC2 Auto Scaling
                 "autoScalingGroup": () => {
-                    const groupName = this.resource.split("/")[1];
+                    // Group names can contain slashes, so take everything after the first slash.
+                    const groupName = this.resource.slice(
+                        this.resource.indexOf("/") + 1,
+                    );
                     return `https://${this.region}.${this.console}/ec2/home?region=${this.region}#AutoScalingGroupDetails:id=${groupName};view=details`;
                 },
                 "launchConfiguration": null,
@@ -542,7 +551,7 @@ class ARN {
                 // Amazon DynamoDB
                 "global-table": null,
                 "table": () =>
-                    `https://${this.region}.${this.console}/dynamodbv2/home?region=${this.region}#table?name=${this.resource}`,
+                    `https://${this.region}.${this.console}/dynamodbv2/home?region=${this.region}#table?name=${this.pathFirst}`,
             },
             "ec2": {
                 // AWS Systems Manager
@@ -676,7 +685,7 @@ class ARN {
             "es": {
                 // Amazon Elasticsearch Service
                 "domain": () =>
-                    `https://${this.region}.${this.console}/aos/home?region=${this.region}#opensearch/domains/${this.resource}`,
+                    `https://${this.region}.${this.console}/aos/home?region=${this.region}#opensearch/domains/${this.pathFirst}`,
             },
             "events": {
                 // Amazon EventBridge
@@ -795,7 +804,7 @@ class ARN {
                 "server-certificate": null,
                 "sms-mfa": null,
                 "user": () =>
-                    `https://${this.console}/iam/home?#/users/${this.resource}`,
+                    `https://${this.console}/iam/home?#/users/${this.pathLast}`,
             },
             "imagebuilder": {
                 // Amazon EC2 Image Builder
@@ -876,7 +885,7 @@ class ARN {
             "kinesis": {
                 // Amazon Kinesis
                 "stream": () =>
-                    `https://${this.region}.${this.console}/kinesis/home?region=${this.region}#/streams/details/${this.resource}/details`,
+                    `https://${this.region}.${this.console}/kinesis/home?region=${this.region}#/streams/details/${this.pathFirst}/details`,
             },
             "kinesisanalytics": {
                 // Amazon Kinesis Analytics V2
@@ -896,8 +905,19 @@ class ARN {
             "lambda": {
                 // AWS Lambda
                 "event-source-mapping": null,
-                "function": () =>
-                    `https://${this.region}.${this.console}/lambda/home?region=${this.region}#/functions/${this.resource}`,
+                "function": () => {
+                    // function:NAME, function:NAME:VERSION or function:NAME:ALIAS,
+                    // the latter two optionally followed by /durable-execution/...
+                    const [name, qualifier] = this.pathFirst.split(":");
+                    let suffix = "";
+                    if (/^[0-9]+$/.test(qualifier)) {
+                        // Alias names cannot consist of only digits.
+                        suffix = `/versions/${qualifier}`;
+                    } else if (qualifier && !qualifier.includes("*")) {
+                        suffix = `/aliases/${qualifier}`;
+                    }
+                    return `https://${this.region}.${this.console}/lambda/home?region=${this.region}#/functions/${name}${suffix}`;
+                },
                 "layer": () =>
                     `https://${this.region}.${this.console}/lambda/home?region=${this.region}#/layers/${this.qualifiers[0]}/versions/${this.qualifiers[1] || 1}`,
             },
@@ -931,8 +951,20 @@ class ARN {
             },
             "logs": {
                 // Amazon CloudWatch Logs
-                "log-group": () =>
-                    `https://${this.region}.${this.console}/cloudwatch/home?region=${this.region}#logsV2:log-groups/log-group/${this.resource.replace(/:\*$/, "").replace(/#/g, "$2523").replace(/[/]/g, "$252F")}`,
+                "log-group": () => {
+                    // log-group:GROUP, log-group:GROUP:* or log-group:GROUP:log-stream:STREAM
+                    // Neither name can contain colons or asterisks.
+                    const [group, , stream] = this.qualifiers;
+                    // The console wants names URL-encoded, with "$25" instead of "%".
+                    const encode = (name) =>
+                        encodeURIComponent(name).replace(/%/g, "$25");
+                    let suffix = "";
+                    // * is a wildcard, not a single stream.
+                    if (stream && !stream.includes("*")) {
+                        suffix = `/log-events/${encode(stream)}`;
+                    }
+                    return `https://${this.region}.${this.console}/cloudwatch/home?region=${this.region}#logsV2:log-groups/log-group/${encode(group)}${suffix}`;
+                },
             },
             "machinelearning": {
                 // Amazon Machine Learning
