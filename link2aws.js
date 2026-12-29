@@ -22,7 +22,7 @@ class ARN {
         // catch all invalid ARNs, as some resource types have
         // stricter rules. Please file an issue if you are aware
         // of a valid ARN that is rejected by this check.
-        if (!/^[a-zA-Z0-9:/+=,.@_*#$[\]\-]*$/.test(text)) {
+        if (!/^[a-zA-Z0-9:/+=,.@_*#!$[\]\-]*$/.test(text)) {
             throw Error("ARN contains invalid characters");
         }
 
