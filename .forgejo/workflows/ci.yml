@@ -1,0 +1,16 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: docker
+    container: data.forgejo.org/oci/node:20-bookworm
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@v7
+      - run: npm ci
+      - run: npm run build --if-present
+      - run: npm test
