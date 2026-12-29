@@ -56,5 +56,8 @@
     "arn:aws:elasticloadbalancing:us-east-1:user@evil.example/:targetgroup/x/y": null,
     "arn:aws:elasticloadbalancing:us-east-1:evil.example:targetgroup/x/y": null,
 
+    "arn:aws:ecs:us-east-1:123456789012:service/myservice": null,
+    "arn:aws:ecs:us-east-1:123456789012:task/581a40b2431e6c9c23834b0760666c36": null,
+
     "arn:aws:secretsmanager:us-west-2:123456789012:secret:MySecret9A3F29-adf": null
 }
