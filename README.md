@@ -78,6 +78,15 @@ Pull requests welcome!
     * ...where we should take a string (e.g. bad or unsupported ARN) and throw an exception: `testcases/aws-negative.json`
     * ...for corner cases not specific to AWS, such as whitespace handling: `testcases/string.json`
 
+#### Format code
+
+We use [Prettier](https://prettier.io/). CI checks that code is formatted.
+
+```
+npm install
+npm run format
+```
+
 #### Run tests and check test coverage
 
 ```
