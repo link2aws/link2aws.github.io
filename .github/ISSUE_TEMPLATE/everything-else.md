@@ -1,10 +1,7 @@
 ---
 name: Everything else
 about: Bugs, feature requests, comments
-title: ''
-labels: ''
+title: ""
+labels: ""
 assignees: fxkr
-
 ---
-
-

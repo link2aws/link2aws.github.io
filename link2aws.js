@@ -2,7 +2,7 @@
 // https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/resource-ids.html
 class ARN {
     constructor(text) {
-        if (typeof(text) != 'string') {
+        if (typeof text != "string") {
             throw Error("ARN must be a string");
         }
 
@@ -27,10 +27,10 @@ class ARN {
         }
 
         // split into tokens; leaving resource-id with colons together
-        var firstTokens = text.split(':');
+        var firstTokens = text.split(":");
         var tokens = firstTokens.splice(0, 6);
         if (firstTokens.length > 0) {
-            tokens.push(firstTokens.join(':'));
+            tokens.push(firstTokens.join(":"));
         }
 
         // arn:partition:service:region:account-id:...
@@ -40,17 +40,19 @@ class ARN {
         this.service = tokens[2];
         this.region = tokens[3];
         this.account = tokens[4];
-        this.resource_revision = '';
+        this.resource_revision = "";
 
         // ...:resource-type:resource-id (resource-id can contain colons!)
-        if (typeof (tokens[6]) != 'undefined') {
-            if (tokens[5].indexOf('/') > 0) {
-                this.resource_type = tokens[5].slice(0, tokens[5].indexOf('/'));
-                this.resource = tokens[5].slice(tokens[5].indexOf('/') + 1, tokens[5].length);
-                this.resource_revision = tokens[6]
+        if (typeof tokens[6] != "undefined") {
+            if (tokens[5].indexOf("/") > 0) {
+                this.resource_type = tokens[5].slice(0, tokens[5].indexOf("/"));
+                this.resource = tokens[5].slice(
+                    tokens[5].indexOf("/") + 1,
+                    tokens[5].length,
+                );
+                this.resource_revision = tokens[6];
                 this.hasPath = true;
-            }
-            else{
+            } else {
                 this.resource_type = tokens[5];
                 this.resource = tokens[6];
                 this.hasPath = false;
@@ -60,18 +62,24 @@ class ARN {
         // ...:resource-type/resource-id (common case)
         // ...:/resource-type/resource-id (apigateway)
         // resource-id can contain slashes.
-        else if (typeof (tokens[5]) != 'undefined' && tokens[5].slice(1).indexOf('/') >= 0) {
-            if (tokens[5].startsWith('/')) {
+        else if (
+            typeof tokens[5] != "undefined" &&
+            tokens[5].slice(1).indexOf("/") >= 0
+        ) {
+            if (tokens[5].startsWith("/")) {
                 tokens[5] = tokens[5].slice(1);
             }
-            this.resource_type = tokens[5].slice(0, tokens[5].indexOf('/'));
-            this.resource = tokens[5].slice(tokens[5].indexOf('/') + 1, tokens[5].length);
+            this.resource_type = tokens[5].slice(0, tokens[5].indexOf("/"));
+            this.resource = tokens[5].slice(
+                tokens[5].indexOf("/") + 1,
+                tokens[5].length,
+            );
             this.hasPath = true;
         }
 
         // ...:resource-id
-        else if (typeof (tokens[5]) != 'undefined') {
-            this.resource_type = '';
+        else if (typeof tokens[5] != "undefined") {
+            this.resource_type = "";
             this.resource = tokens[5];
             this.hasPath = false;
         }
@@ -84,7 +92,7 @@ class ARN {
         // region must have valid format.
         // This is security relevant as it is used as a subdomain
         // before the console domain.
-        if (this.region != '' && !/^[a-z0-9-]*$/.test(this.region)) {
+        if (this.region != "" && !/^[a-z0-9-]*$/.test(this.region)) {
             throw Error(`Bad region: "${this.region}"`);
         }
 
@@ -95,14 +103,13 @@ class ARN {
         if (!this.resource_type) {
             return `${this.prefix}:${this.partition}:${this.service}:${this.region}:${this.account}:${this.resource}`;
         } else if (this.hasPath) {
-            if (this.resource_revision != '') {
-                return `${this.prefix}:${this.partition}:${this.service}:${this.region}:${this.account}:${this.resource_type}/${this.resource}:${this.resource_revision}`
-            }
-            else {
-                return `${this.prefix}:${this.partition}:${this.service}:${this.region}:${this.account}:${this.resource_type}/${this.resource}`
+            if (this.resource_revision != "") {
+                return `${this.prefix}:${this.partition}:${this.service}:${this.region}:${this.account}:${this.resource_type}/${this.resource}:${this.resource_revision}`;
+            } else {
+                return `${this.prefix}:${this.partition}:${this.service}:${this.region}:${this.account}:${this.resource_type}/${this.resource}`;
             }
         } else {
-            return `${this.prefix}:${this.partition}:${this.service}:${this.region}:${this.account}:${this.resource_type}:${this.resource}`
+            return `${this.prefix}:${this.partition}:${this.service}:${this.region}:${this.account}:${this.resource_type}:${this.resource}`;
         }
     }
 
@@ -119,33 +126,38 @@ class ARN {
         }
     }
 
-    get qualifiers() {        
-        return this.resource.split(':');        
+    get qualifiers() {
+        return this.resource.split(":");
     }
 
     get pathAllButLast() {
         // Example: "aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport" -> "aws-service-role/support.amazonaws.com"
-        return this.resource.substr(0, this.resource.lastIndexOf('/'));
+        return this.resource.substr(0, this.resource.lastIndexOf("/"));
     }
 
     get pathLast() {
         // Example: "aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport" -> "AWSServiceRoleForSupport"
-        return this.resource.substr(this.resource.lastIndexOf('/') + 1, this.resource.length);
+        return this.resource.substr(
+            this.resource.lastIndexOf("/") + 1,
+            this.resource.length,
+        );
     }
 
     get consoleLink() {
         if (this.prefix != "arn") {
-            throw Error(`Bad ARN prefix ${this.prefix}`)
+            throw Error(`Bad ARN prefix ${this.prefix}`);
         }
 
         var serviceConsoleLinkTemplates = this._linkTemplates[this.service];
-        if (typeof (serviceConsoleLinkTemplates) === 'undefined') {
+        if (typeof serviceConsoleLinkTemplates === "undefined") {
             throw Error(`AWS service ${this.service} unknown`);
         }
 
         var template = serviceConsoleLinkTemplates[this.resource_type];
-        if (typeof (template) === 'undefined' || !template) {
-            throw Error(`AWS service ${this.service} resource type ${this.resource_type} not supported`);
+        if (typeof template === "undefined" || !template) {
+            throw Error(
+                `AWS service ${this.service} resource type ${this.resource_type} not supported`,
+            );
         }
 
         return template(this);
@@ -153,7 +165,8 @@ class ARN {
 
     _getLinkTemplates() {
         return {
-            "a4b": { // Alexa for Business
+            "a4b": {
+                // Alexa for Business
                 "address-book": null,
                 "conference-provider": null,
                 "contact": null,
@@ -165,184 +178,241 @@ class ARN {
                 "skill-group": null,
                 "user": null,
             },
-            "access-analyzer": { // IAM Access Analyzer
-                "analyzer": () => `https://${this.region}.${this.console}/access-analyzer/home?region=${this.region}#/analyzer/${this.resource}`,
+            "access-analyzer": {
+                // IAM Access Analyzer
+                "analyzer": () =>
+                    `https://${this.region}.${this.console}/access-analyzer/home?region=${this.region}#/analyzer/${this.resource}`,
             },
-            "acm": { // AWS Certificate Manager
-                "certificate": () => `https://${this.console}/acm/home?region=${this.region}#/certificates/${this.resource}`,
+            "acm": {
+                // AWS Certificate Manager
+                "certificate": () =>
+                    `https://${this.console}/acm/home?region=${this.region}#/certificates/${this.resource}`,
             },
-            "acm-pca": { // AWS Certificate Manager Private Certificate Authority
+            "acm-pca": {
+                // AWS Certificate Manager Private Certificate Authority
                 "certificate-authority": null,
             },
-            "amplify": { // AWS Amplify
+            "amplify": {
+                // AWS Amplify
                 "apps": () => {
-                    if(this.resource.includes('/jobs/')) {
-                        const resourceSplit = this.resource.split('/');
+                    if (this.resource.includes("/jobs/")) {
+                        const resourceSplit = this.resource.split("/");
                         const appID = resourceSplit[0];
                         const branch = resourceSplit[2];
-                        const job = resourceSplit[resourceSplit.length - 1].replace(/^0+/, '');
+                        const job = resourceSplit[
+                            resourceSplit.length - 1
+                        ].replace(/^0+/, "");
                         return `https://${this.region}.${this.console}/amplify/home?region=${this.region}#/${appID}/${branch}/${job}`;
                     }
                     return null;
                 },
             },
-            "apigateway": { // Manage Amazon API Gateway
-                "restapis": () => `https://${this.region}.${this.console}/apigateway/main/apis/${this.resource}/resources?api=${this.resource}&region=${this.region}`,
+            "apigateway": {
+                // Manage Amazon API Gateway
+                "restapis": () =>
+                    `https://${this.region}.${this.console}/apigateway/main/apis/${this.resource}/resources?api=${this.resource}&region=${this.region}`,
             },
-            "appconfig": { // AWS AppConfig
+            "appconfig": {
+                // AWS AppConfig
                 "application": null,
                 "deploymentstrategy": null,
             },
-            "appflow": { // Amazon AppFlow
+            "appflow": {
+                // Amazon AppFlow
                 "connectorprofile": null,
                 "flow": null,
             },
-            "appmesh": { // AWS App Mesh
+            "appmesh": {
+                // AWS App Mesh
                 "mesh": null,
             },
-            "appmesh-preview": { // AWS App Mesh Preview
+            "appmesh-preview": {
+                // AWS App Mesh Preview
                 "mesh": null,
             },
-            "appstream": { // Amazon AppStream 2.0
+            "appstream": {
+                // Amazon AppStream 2.0
                 "fleet": null,
                 "image": null,
                 "image-builder": null,
                 "stack": null,
             },
-            "appsync": { // AWS AppSync
+            "appsync": {
+                // AWS AppSync
                 "apis": null,
             },
-            "artifact": { // AWS Artifact
+            "artifact": {
+                // AWS Artifact
                 "agreement": null,
                 "customer-agreement": null,
                 "report-package": null,
             },
-            "athena": { // Amazon Athena
+            "athena": {
+                // Amazon Athena
                 "datacatalog": null,
                 "workgroup": null,
             },
-            "autoscaling": { // Amazon EC2 Auto Scaling
+            "autoscaling": {
+                // Amazon EC2 Auto Scaling
                 "autoScalingGroup": () => {
-                    const groupName = this.resource.split('/')[1];
-                    return `https://${this.region}.${this.console}/ec2/home?region=${this.region}#AutoScalingGroupDetails:id=${groupName};view=details`
+                    const groupName = this.resource.split("/")[1];
+                    return `https://${this.region}.${this.console}/ec2/home?region=${this.region}#AutoScalingGroupDetails:id=${groupName};view=details`;
                 },
                 "launchConfiguration": null,
             },
-            "aws-marketplace": { // AWS Marketplace Catalog
+            "aws-marketplace": {
+                // AWS Marketplace Catalog
             },
-            "backup": { // AWS Backup
+            "backup": {
+                // AWS Backup
                 "backup-plan": null,
-                "backup-vault": () => `https://${this.console}/backup/home?region=${this.region}#/backupvaults/details/${this.resource}`,
+                "backup-vault": () =>
+                    `https://${this.console}/backup/home?region=${this.region}#/backupvaults/details/${this.resource}`,
             },
-            "batch": { // AWS Batch
+            "batch": {
+                // AWS Batch
                 "job-definition": null,
                 "job-queue": null,
             },
-            "budgets": { // AWS Budget Service
+            "budgets": {
+                // AWS Budget Service
                 "budget": null,
             },
-            "cassandra": { // Amazon Keyspaces (for Apache Cassandra)
+            "cassandra": {
+                // Amazon Keyspaces (for Apache Cassandra)
                 "": null,
             },
-            "catalog": { // AWS Service Catalog
+            "catalog": {
+                // AWS Service Catalog
                 "portfolio": null,
                 "product": null,
             },
-            "chatbot": { // AWS Chatbot
+            "chatbot": {
+                // AWS Chatbot
             },
-            "chime": { // Amazon Chime
+            "chime": {
+                // Amazon Chime
                 "meeting": null,
             },
-            "cloud9": { // AWS Cloud9
+            "cloud9": {
+                // AWS Cloud9
                 "environment": null,
             },
-            "clouddirectory": { // Amazon Cloud Directory
+            "clouddirectory": {
+                // Amazon Cloud Directory
                 "directory": null,
                 "schema": null,
             },
-            "cloudformation": { // AWS CloudFormation
+            "cloudformation": {
+                // AWS CloudFormation
                 "changeSet": null,
                 "stack": null,
                 "stackset": null,
             },
-            "cloudfront": { // Amazon CloudFront
-                "distribution": () => `https://${this.console}/cloudfront/v4/home#/distributions/${this.resource}`,
+            "cloudfront": {
+                // Amazon CloudFront
+                "distribution": () =>
+                    `https://${this.console}/cloudfront/v4/home#/distributions/${this.resource}`,
                 "origin-access-identity": null,
                 "streaming-distribution": null,
             },
-            "cloudhsm": { // AWS CloudHSM
+            "cloudhsm": {
+                // AWS CloudHSM
                 "backup": null,
                 "cluster": null,
             },
-            "cloudsearch": { // Amazon CloudSearch
+            "cloudsearch": {
+                // Amazon CloudSearch
                 "domain": null,
             },
-            "cloudtrail": { // AWS CloudTrail
+            "cloudtrail": {
+                // AWS CloudTrail
                 "trail": null,
             },
-            "cloudwatch": { // Amazon CloudWatch
+            "cloudwatch": {
+                // Amazon CloudWatch
                 "alarm": null,
                 "dashboard": null,
                 "insight-rule": null,
             },
-            "codeartifact": { // AWS CodeArtifact
+            "codeartifact": {
+                // AWS CodeArtifact
                 "domain": null,
                 "package": null,
                 "repository": null,
             },
-            "codebuild": { // AWS CodeBuild
+            "codebuild": {
+                // AWS CodeBuild
                 "build": null,
-                "project": () => `https://${this.region}.${this.console}/codesuite/codebuild/projects/${this.resource}`,
+                "project": () =>
+                    `https://${this.region}.${this.console}/codesuite/codebuild/projects/${this.resource}`,
                 "report": null,
                 "report-group": null,
             },
-            "codecommit": { // Amazon CodeGuru Reviewer
+            "codecommit": {
+                // Amazon CodeGuru Reviewer
             },
-            "codeconnections": { // AWS CodeConnections
-                "connection": () => `https://${this.region}.${this.console}/codesuite/settings/${this.account}/${this.region}/${this.service}/${this.resource_type}s/${this.resource}`,
+            "codeconnections": {
+                // AWS CodeConnections
+                "connection": () =>
+                    `https://${this.region}.${this.console}/codesuite/settings/${this.account}/${this.region}/${this.service}/${this.resource_type}s/${this.resource}`,
             },
-            "codedeploy": { // AWS CodeDeploy
+            "codedeploy": {
+                // AWS CodeDeploy
                 "application": null,
                 "deploymentconfig": null,
                 "deploymentgroup": null,
                 "instance": null,
             },
-            "codeguru-profiler": { // Amazon CodeGuru Profiler
+            "codeguru-profiler": {
+                // Amazon CodeGuru Profiler
                 "profilingGroup": null,
             },
-            "codeguru-reviewer": { // Amazon CodeGuru Reviewer
+            "codeguru-reviewer": {
+                // Amazon CodeGuru Reviewer
                 ".+": null,
                 "association": null,
             },
-            "codepipeline": { // AWS CodePipeline
-                "": () => `https://${this.region}.${this.console}/codesuite/codepipeline/pipelines/${this.resource}/view?region=${this.region}`,
+            "codepipeline": {
+                // AWS CodePipeline
+                "": () =>
+                    `https://${this.region}.${this.console}/codesuite/codepipeline/pipelines/${this.resource}/view?region=${this.region}`,
                 "actiontype": null,
                 "webhook": null,
             },
-            "codestar": { // AWS CodeStar
+            "codestar": {
+                // AWS CodeStar
                 "project": null,
             },
-            "codestar-connections": { // AWS CodeStar Connections
-                "connection": () => `https://${this.region}.${this.console}/codesuite/settings/${this.account}/${this.region}/${this.service}/${this.resource_type}s/${this.resource}`,
+            "codestar-connections": {
+                // AWS CodeStar Connections
+                "connection": () =>
+                    `https://${this.region}.${this.console}/codesuite/settings/${this.account}/${this.region}/${this.service}/${this.resource_type}s/${this.resource}`,
             },
-            "codestar-notifications": { // AWS CodeStar Notifications
+            "codestar-notifications": {
+                // AWS CodeStar Notifications
                 "notificationrule": null,
             },
-            "cognito-identity": { // Amazon Cognito Identity
+            "cognito-identity": {
+                // Amazon Cognito Identity
                 "identitypool": null,
             },
-            "cognito-idp": { // Amazon Cognito User Pools
+            "cognito-idp": {
+                // Amazon Cognito User Pools
                 "userpool": null,
             },
-            "cognito-sync": { // Amazon Cognito Sync
+            "cognito-sync": {
+                // Amazon Cognito Sync
                 "identitypool": null,
             },
-            "comprehend": { // Amazon Comprehend
+            "comprehend": {
+                // Amazon Comprehend
                 "document-classifier": null,
                 "document-classifier-endpoint": null,
                 "entity-recognizer": null,
             },
-            "config": { // AWS Config
+            "config": {
+                // AWS Config
                 "aggregation-authorization": null,
                 "config-aggregator": null,
                 "config-rule": null,
@@ -351,35 +421,43 @@ class ARN {
                 "organization-conformance-pack": null,
                 "remediation-configuration": null,
             },
-            "connect": { // Amazon Connect
+            "connect": {
+                // Amazon Connect
                 "instance": null,
             },
-            "cur": { // AWS Cost and Usage Report
+            "cur": {
+                // AWS Cost and Usage Report
                 "definition": null,
             },
-            "dataexchange": { // AWS Data Exchange
+            "dataexchange": {
+                // AWS Data Exchange
                 "data-sets": null,
                 "jobs": null,
             },
-            "datasync": { // DataSync
+            "datasync": {
+                // DataSync
                 "agent": null,
                 "location": null,
                 "task": null,
             },
-            "dax": { // Amazon DynamoDB Accelerator (DAX)
+            "dax": {
+                // Amazon DynamoDB Accelerator (DAX)
                 "cache": null,
             },
-            "deepcomposer": { // AWS DeepComposer
+            "deepcomposer": {
+                // AWS DeepComposer
                 "audio": null,
                 "composition": null,
                 "model": null,
             },
-            "deeplens": { // AWS DeepLens
+            "deeplens": {
+                // AWS DeepLens
                 "device": null,
                 "model": null,
                 "project": null,
             },
-            "deepracer": { // AWS DeepRacer
+            "deepracer": {
+                // AWS DeepRacer
                 " evaluation_job": null,
                 "leaderboard": null,
                 "leaderboard_evaluation_job": null,
@@ -387,10 +465,12 @@ class ARN {
                 "track": null,
                 "training_job": null,
             },
-            "detective": { // Amazon Detective
+            "detective": {
+                // Amazon Detective
                 "graph": null,
             },
-            "devicefarm": { // AWS Device Farm
+            "devicefarm": {
+                // AWS Device Farm
                 "artifact": null,
                 "device": null,
                 "deviceinstance": null,
@@ -409,16 +489,19 @@ class ARN {
                 "upload": null,
                 "vpceconfiguration": null,
             },
-            "directconnect": { // AWS Direct Connect
+            "directconnect": {
+                // AWS Direct Connect
                 "dx-gateway": null,
                 "dxcon": null,
                 "dxlag": null,
                 "dxvif": null,
             },
-            "dlm": { // Amazon Data Lifecycle Manager
+            "dlm": {
+                // Amazon Data Lifecycle Manager
                 "policy": null,
             },
-            "dms": { // AWS Database Migration Service
+            "dms": {
+                // AWS Database Migration Service
                 "cert": null,
                 "endpoint": null,
                 "es": null,
@@ -426,31 +509,41 @@ class ARN {
                 "subgrp": null,
                 "task": null,
             },
-            "ds": { // AWS Directory Service
+            "ds": {
+                // AWS Directory Service
                 "directory": null,
             },
-            "dynamodb": { // Amazon DynamoDB
+            "dynamodb": {
+                // Amazon DynamoDB
                 "global-table": null,
-                "table": () => `https://${this.region}.${this.console}/dynamodbv2/home?region=${this.region}#table?name=${this.resource}`,
+                "table": () =>
+                    `https://${this.region}.${this.console}/dynamodbv2/home?region=${this.region}#table?name=${this.resource}`,
             },
-            "ec2": { // AWS Systems Manager
+            "ec2": {
+                // AWS Systems Manager
                 "capacity-reservation": null,
                 "client-vpn-endpoint": null,
                 "customer-gateway": null,
                 "dedicated-host": null,
                 "dhcp-options": null,
                 "elastic-gpu": null,
-                "eip-allocation": () => `https://${this.region}.${this.console}/ec2/home?region=${this.region}#Addresses:v=3;search=:${this.resource}`,
+                "eip-allocation": () =>
+                    `https://${this.region}.${this.console}/ec2/home?region=${this.region}#Addresses:v=3;search=:${this.resource}`,
                 "fpga-image": null,
-                "image": () => `https://${this.region}.${this.console}/ec2/home?region=${this.region}#ImageDetails:imageId=${this.resource}`,
-                "instance": () => `https://${this.region}.${this.console}/ec2/home?region=${this.region}#InstanceDetails:instanceId=${this.resource}`,
+                "image": () =>
+                    `https://${this.region}.${this.console}/ec2/home?region=${this.region}#ImageDetails:imageId=${this.resource}`,
+                "instance": () =>
+                    `https://${this.region}.${this.console}/ec2/home?region=${this.region}#InstanceDetails:instanceId=${this.resource}`,
                 "internet-gateway": null,
-                "natgateway": () => `https://${this.region}.${this.console}/vpcconsole/home?region=${this.region}#NatGatewayDetails:natGatewayId=${this.resource}`,
+                "natgateway": () =>
+                    `https://${this.region}.${this.console}/vpcconsole/home?region=${this.region}#NatGatewayDetails:natGatewayId=${this.resource}`,
                 "key-pair": null,
-                "launch-template": () => `https://${this.region}.${this.console}/ec2/home?region=${this.region}#LaunchTemplateDetails:launchTemplateId=${this.resource}`,
+                "launch-template": () =>
+                    `https://${this.region}.${this.console}/ec2/home?region=${this.region}#LaunchTemplateDetails:launchTemplateId=${this.resource}`,
                 "local-gateway": null,
                 "local-gateway-route-table": null,
-                "local-gateway-route-table-virtual-interface-group-association": null,
+                "local-gateway-route-table-virtual-interface-group-association":
+                    null,
                 "local-gateway-route-table-vpc-association": null,
                 "local-gateway-virtual-interface": null,
                 "local-gateway-virtual-interface-group": null,
@@ -459,10 +552,13 @@ class ARN {
                 "placement-group": null,
                 "reserved-instances": null,
                 "route-table": null,
-                "security-group": () => `https://${this.region}.${this.console}/vpc/home?region=${this.region}#SecurityGroup:groupId=${this.resource}`,
-                "snapshot": () => `https://${this.region}.${this.console}/ec2/home?region=${this.region}#SnapshotDetails:snapshotId=${this.resource}`,
+                "security-group": () =>
+                    `https://${this.region}.${this.console}/vpc/home?region=${this.region}#SecurityGroup:groupId=${this.resource}`,
+                "snapshot": () =>
+                    `https://${this.region}.${this.console}/ec2/home?region=${this.region}#SnapshotDetails:snapshotId=${this.resource}`,
                 "spot-instances-request": null,
-                "subnet": () => `https://${this.region}.${this.console}/vpc/home?region=${this.region}#SubnetDetails:subnetId=${this.resource}`,
+                "subnet": () =>
+                    `https://${this.region}.${this.console}/vpc/home?region=${this.region}#SubnetDetails:subnetId=${this.resource}`,
                 "traffic-mirror-filter": null,
                 "traffic-mirror-filter-rule": null,
                 "traffic-mirror-session": null,
@@ -471,83 +567,112 @@ class ARN {
                 "transit-gateway-attachment": null,
                 "transit-gateway-multicast-domain": null,
                 "transit-gateway-route-table": null,
-                "volume": () => `https://${this.region}.${this.console}/ec2/home?region=${this.region}#VolumeDetails:volumeId=${this.resource}`,
-                "vpc": () => `https://${this.region}.${this.console}/vpc/home?region=${this.region}#VpcDetails:VpcId=${this.resource}`,
-                "vpc-endpoint": () => `https://${this.region}.${this.console}/vpcconsole/home?region=${this.region}#EndpointDetails:vpcEndpointId=${this.resource}`,
+                "volume": () =>
+                    `https://${this.region}.${this.console}/ec2/home?region=${this.region}#VolumeDetails:volumeId=${this.resource}`,
+                "vpc": () =>
+                    `https://${this.region}.${this.console}/vpc/home?region=${this.region}#VpcDetails:VpcId=${this.resource}`,
+                "vpc-endpoint": () =>
+                    `https://${this.region}.${this.console}/vpcconsole/home?region=${this.region}#EndpointDetails:vpcEndpointId=${this.resource}`,
                 "vpc-endpoint-service": null,
                 "vpc-flow-log": null,
                 "vpc-peering-connection": null,
                 "vpn-connection": null,
                 "vpn-gateway": null,
             },
-            "ecr": { // Amazon Elastic Container Registry
-                "repository": () => `https://${this.region}.${this.console}/ecr/repositories/private/${this.account}/${this.resource}`,
+            "ecr": {
+                // Amazon Elastic Container Registry
+                "repository": () =>
+                    `https://${this.region}.${this.console}/ecr/repositories/private/${this.account}/${this.resource}`,
             },
-            "ecs": { // Amazon Elastic Container Service
-                "cluster": () => `https://${this.region}.${this.console}/ecs/v2/clusters/${this.resource}?region=${this.region}`,
+            "ecs": {
+                // Amazon Elastic Container Service
+                "cluster": () =>
+                    `https://${this.region}.${this.console}/ecs/v2/clusters/${this.resource}?region=${this.region}`,
                 "container-instance": null,
-                "service": () => `https://${this.region}.${this.console}/ecs/v2/clusters/${this.pathAllButLast}/services/${this.pathLast}?region=${this.region}`,
-                "task": () => `https://${this.region}.${this.console}/ecs/v2/clusters/${this.pathAllButLast}/tasks/${this.pathLast}?region=${this.region}`,
-                "task-definition": () => `https://${this.region}.${this.console}/ecs/v2/task-definitions/${this.resource}/${this.resource_revision}?region=${this.region}`,
+                "service": () =>
+                    `https://${this.region}.${this.console}/ecs/v2/clusters/${this.pathAllButLast}/services/${this.pathLast}?region=${this.region}`,
+                "task": () =>
+                    `https://${this.region}.${this.console}/ecs/v2/clusters/${this.pathAllButLast}/tasks/${this.pathLast}?region=${this.region}`,
+                "task-definition": () =>
+                    `https://${this.region}.${this.console}/ecs/v2/task-definitions/${this.resource}/${this.resource_revision}?region=${this.region}`,
                 "task-set": null,
             },
-            "eks": { // Amazon Elastic Container Service for Kubernetes
-                "cluster": () => `https://${this.console}/eks/home?region=${this.region}#/clusters/${this.resource}`,
+            "eks": {
+                // Amazon Elastic Container Service for Kubernetes
+                "cluster": () =>
+                    `https://${this.console}/eks/home?region=${this.region}#/clusters/${this.resource}`,
                 "fargateprofile": null,
                 "nodegroup": () => {
-                    const arr = this.resource.split('/');
+                    const arr = this.resource.split("/");
                     const clusterName = arr[0];
                     const nodegroupName = arr[1];
-                    return `https://${this.console}/eks/home?region=${this.region}#/clusters/${clusterName}/nodegroups/${nodegroupName}`
+                    return `https://${this.console}/eks/home?region=${this.region}#/clusters/${clusterName}/nodegroups/${nodegroupName}`;
                 },
             },
-            "elastic-inference": { // Amazon Elastic Inference
+            "elastic-inference": {
+                // Amazon Elastic Inference
                 "elastic-inference-accelerator": null,
             },
-            "elasticbeanstalk": { // AWS Elastic Beanstalk
+            "elasticbeanstalk": {
+                // AWS Elastic Beanstalk
                 "application": null,
                 "applicationversion": null,
                 "configurationtemplate": null,
-                "environment": () => `https://${this.region}.${this.console}/elasticbeanstalk/home?region=${this.region}#/environments`,
+                "environment": () =>
+                    `https://${this.region}.${this.console}/elasticbeanstalk/home?region=${this.region}#/environments`,
                 "platform": null,
                 "solutionstack": null,
             },
-            "elasticfilesystem": { // Amazon Elastic File System
+            "elasticfilesystem": {
+                // Amazon Elastic File System
                 "access-point": null,
                 "file-system": null,
             },
-            "elasticloadbalancing": { // AWS WAF V2
+            "elasticloadbalancing": {
+                // AWS WAF V2
                 "listener": null,
                 "listener-rule": null,
-                "loadbalancer": () => `https://${this.region}.${this.console}/ec2/home?region=${this.region}#LoadBalancer:loadBalancerArn=${this.arn}`,
-                "targetgroup": () => `https://${this.account}.${this.region}.${this.console}/ec2/home?region=${this.region}#TargetGroup:targetGroupArn=${this.arn}`,
+                "loadbalancer": () =>
+                    `https://${this.region}.${this.console}/ec2/home?region=${this.region}#LoadBalancer:loadBalancerArn=${this.arn}`,
+                "targetgroup": () =>
+                    `https://${this.account}.${this.region}.${this.console}/ec2/home?region=${this.region}#TargetGroup:targetGroupArn=${this.arn}`,
             },
-            "elasticmapreduce": { // Amazon Elastic MapReduce
+            "elasticmapreduce": {
+                // Amazon Elastic MapReduce
                 "cluster": null,
                 "editor": null,
             },
-            "elastictranscoder": { // Amazon Elastic Transcoder
+            "elastictranscoder": {
+                // Amazon Elastic Transcoder
                 "job": null,
                 "pipeline": null,
                 "preset": null,
             },
-            "es": { // Amazon Elasticsearch Service
-                "domain": () => `https://${this.region}.${this.console}/aos/home?region=${this.region}#opensearch/domains/${this.resource}`,
+            "es": {
+                // Amazon Elasticsearch Service
+                "domain": () =>
+                    `https://${this.region}.${this.console}/aos/home?region=${this.region}#opensearch/domains/${this.resource}`,
             },
-            "events": { // Amazon EventBridge
+            "events": {
+                // Amazon EventBridge
                 "event-bus": null,
                 "event-source": null,
                 "rule": null,
             },
-            "execute-api": { // Amazon API Gateway
+            "execute-api": {
+                // Amazon API Gateway
             },
-            "firehose": { // Amazon Kinesis Firehose
-                "deliverystream": () => `https://${this.console}/firehose/home?region=${this.region}#/details/${this.resource}/monitoring`,
+            "firehose": {
+                // Amazon Kinesis Firehose
+                "deliverystream": () =>
+                    `https://${this.console}/firehose/home?region=${this.region}#/details/${this.resource}/monitoring`,
             },
-            "fms": { // AWS Firewall Manager
+            "fms": {
+                // AWS Firewall Manager
                 "policy": null,
             },
-            "forecast": { // Amazon Forecast
+            "forecast": {
+                // Amazon Forecast
                 "algorithm": null,
                 "dataset": null,
                 "dataset-group": null,
@@ -556,15 +681,18 @@ class ARN {
                 "forecast-export-job": null,
                 "predictor": null,
             },
-            "freertos": { // Amazon FreeRTOS
+            "freertos": {
+                // Amazon FreeRTOS
                 "configuration": null,
             },
-            "fsx": { // Amazon FSx
+            "fsx": {
+                // Amazon FSx
                 "backup": null,
                 "file-system": null,
                 "task": null,
             },
-            "gamelift": { // Amazon GameLift
+            "gamelift": {
+                // Amazon GameLift
                 "alias": null,
                 "build": null,
                 "fleet": null,
@@ -573,19 +701,23 @@ class ARN {
                 "matchmakingruleset": null,
                 "script": null,
             },
-            "glacier": { // Amazon Glacier
+            "glacier": {
+                // Amazon Glacier
                 "vaults": null,
             },
-            "globalaccelerator": { // AWS Global Accelerator
+            "globalaccelerator": {
+                // AWS Global Accelerator
                 "accelerator": null,
             },
-            "glue": { // AWS Glue
+            "glue": {
+                // AWS Glue
                 "catalog": null,
                 "connection": null,
                 "crawler": null,
                 "database": null,
                 "devendpoint": null,
-                "job": () => `https://${this.region}.${this.console}/gluestudio/home?region=${this.region}#/editor/job/${this.resource}/script`,
+                "job": () =>
+                    `https://${this.region}.${this.console}/gluestudio/home?region=${this.region}#/editor/job/${this.resource}/script`,
                 "mlTransform": null,
                 "table": null,
                 "tableVersion": null,
@@ -593,10 +725,12 @@ class ARN {
                 "userDefinedFunction": null,
                 "workflow": null,
             },
-            "greengrass": { // AWS IoT Greengrass
+            "greengrass": {
+                // AWS IoT Greengrass
                 "": null,
             },
-            "groundstation": { // AWS Ground Station
+            "groundstation": {
+                // AWS Ground Station
                 "config": null,
                 "contact": null,
                 "dataflow-endpoint-group": null,
@@ -604,32 +738,42 @@ class ARN {
                 "mission-profile": null,
                 "satellite": null,
             },
-            "guardduty": { // Amazon GuardDuty
+            "guardduty": {
+                // Amazon GuardDuty
                 "detector": null,
             },
-            "health": { // AWS Health APIs and Notifications
+            "health": {
+                // AWS Health APIs and Notifications
                 "event": null,
             },
-            "honeycode": { // Amazon Honeycode
+            "honeycode": {
+                // Amazon Honeycode
                 "screen": null,
                 "screen-automation": null,
             },
-            "iam": { // AWS Security Token Service
+            "iam": {
+                // AWS Security Token Service
                 "access-report": null,
                 "assumed-role": null,
                 "federated-user": null,
-                "group": () => `https://${this.console}/iamv2/home#/groups/details/${this.pathLast}`,
+                "group": () =>
+                    `https://${this.console}/iamv2/home#/groups/details/${this.pathLast}`,
                 "instance-profile": null,
                 "mfa": null,
-                "oidc-provider": () => `https://${this.console}/iam/home?#/providers/${this.string}`,
-                "policy": () => `https://${this.console}/iam/home?#/policies/${this.string}`,
-                "role": () => `https://${this.console}/iam/home?#/roles/${this.pathLast}`,
+                "oidc-provider": () =>
+                    `https://${this.console}/iam/home?#/providers/${this.string}`,
+                "policy": () =>
+                    `https://${this.console}/iam/home?#/policies/${this.string}`,
+                "role": () =>
+                    `https://${this.console}/iam/home?#/roles/${this.pathLast}`,
                 "saml-provider": null,
                 "server-certificate": null,
                 "sms-mfa": null,
-                "user": () => `https://${this.console}/iam/home?#/users/${this.resource}`,
+                "user": () =>
+                    `https://${this.console}/iam/home?#/users/${this.resource}`,
             },
-            "imagebuilder": { // Amazon EC2 Image Builder
+            "imagebuilder": {
+                // Amazon EC2 Image Builder
                 "component": null,
                 "distribution-configuration": null,
                 "image": null,
@@ -637,7 +781,8 @@ class ARN {
                 "image-recipe": null,
                 "infrastructure-configuration": null,
             },
-            "iot": { // AWS IoT
+            "iot": {
+                // AWS IoT
                 "authorizer": null,
                 "billinggroup": null,
                 "cacert": null,
@@ -662,21 +807,25 @@ class ARN {
                 "topicfilter": null,
                 "tunnel": null,
             },
-            "iot1click": { // AWS IoT 1-Click
+            "iot1click": {
+                // AWS IoT 1-Click
                 "devices": null,
                 "projects": null,
             },
-            "iotanalytics": { // AWS IoT Analytics
+            "iotanalytics": {
+                // AWS IoT Analytics
                 "channel": null,
                 "dataset": null,
                 "datastore": null,
                 "pipeline": null,
             },
-            "iotevents": { // AWS IoT Events
+            "iotevents": {
+                // AWS IoT Events
                 "detectorModel": null,
                 "input": null,
             },
-            "iotsitewise": { // AWS IoT SiteWise
+            "iotsitewise": {
+                // AWS IoT SiteWise
                 "access-policy": null,
                 "asset": null,
                 "asset-model": null,
@@ -685,46 +834,61 @@ class ARN {
                 "portal": null,
                 "project": null,
             },
-            "iotthingsgraph": { // AWS IoT Things Graph
+            "iotthingsgraph": {
+                // AWS IoT Things Graph
                 "Deployment": null,
                 "System": null,
                 "Workflow": null,
             },
-            "kafka": { // Amazon Managed Streaming for Kafka
+            "kafka": {
+                // Amazon Managed Streaming for Kafka
                 "cluster": null,
             },
-            "kendra": { // Amazon Kendra
+            "kendra": {
+                // Amazon Kendra
                 "index": null,
             },
-            "kinesis": { // Amazon Kinesis
-                "stream": () => `https://${this.region}.console.aws.amazon.com/kinesis/home?region=${this.region}#/streams/details/${this.resource}/details`,
+            "kinesis": {
+                // Amazon Kinesis
+                "stream": () =>
+                    `https://${this.region}.console.aws.amazon.com/kinesis/home?region=${this.region}#/streams/details/${this.resource}/details`,
             },
-            "kinesisanalytics": { // Amazon Kinesis Analytics V2
+            "kinesisanalytics": {
+                // Amazon Kinesis Analytics V2
                 "application": null,
             },
-            "kinesisvideo": { // Amazon Kinesis Video Streams
+            "kinesisvideo": {
+                // Amazon Kinesis Video Streams
                 "channel": null,
                 "stream": null,
             },
-            "kms": { // AWS Key Management Service
+            "kms": {
+                // AWS Key Management Service
                 "alias": null,
-                "key": () => `https://${this.console}/kms/home?region=${this.region}#/kms/keys/${this.resource}`,
+                "key": () =>
+                    `https://${this.console}/kms/home?region=${this.region}#/kms/keys/${this.resource}`,
             },
-            "lambda": { // AWS Lambda
+            "lambda": {
+                // AWS Lambda
                 "event-source-mapping": null,
-                "function": () => `https://${this.region}.${this.console}/lambda/home?region=${this.region}#/functions/${this.resource}`,
-                "layer": () => `https://${this.region}.${this.console}/lambda/home?region=${this.region}#/layers/${this.qualifiers[0]}/versions/${this.qualifiers[1] || 1}`,
+                "function": () =>
+                    `https://${this.region}.${this.console}/lambda/home?region=${this.region}#/functions/${this.resource}`,
+                "layer": () =>
+                    `https://${this.region}.${this.console}/lambda/home?region=${this.region}#/layers/${this.qualifiers[0]}/versions/${this.qualifiers[1] || 1}`,
             },
-            "lex": { // Amazon Lex
+            "lex": {
+                // Amazon Lex
                 "bot": null,
                 "bot-channel": null,
                 "intent": null,
                 "slottype": null,
             },
-            "license-manager": { // AWS License Manager
+            "license-manager": {
+                // AWS License Manager
                 "license-configuration": null,
             },
-            "lightsail": { // Amazon Lightsail
+            "lightsail": {
+                // Amazon Lightsail
                 "CloudFormationStackRecord": null,
                 "Disk": null,
                 "DiskSnapshot": null,
@@ -740,43 +904,52 @@ class ARN {
                 "RelationalDatabaseSnapshot": null,
                 "StaticIp": null,
             },
-            "logs": { // Amazon CloudWatch Logs
-                "log-group": () => `https://${this.region}.${this.console}/cloudwatch/home?region=${this.region}#logsV2:log-groups/log-group/${this.resource.replace(/:\*$/, "").replace(/#/g, "$2523").replace(/[/]/g, "$252F")}`,
+            "logs": {
+                // Amazon CloudWatch Logs
+                "log-group": () =>
+                    `https://${this.region}.${this.console}/cloudwatch/home?region=${this.region}#logsV2:log-groups/log-group/${this.resource.replace(/:\*$/, "").replace(/#/g, "$2523").replace(/[/]/g, "$252F")}`,
             },
-            "machinelearning": { // Amazon Machine Learning
+            "machinelearning": {
+                // Amazon Machine Learning
                 "batchprediction": null,
                 "datasource": null,
                 "evaluation": null,
                 "mlmodel": null,
             },
-            "macie2": { // Amazon Macie
+            "macie2": {
+                // Amazon Macie
                 "classification-job": null,
                 "custom-data-identifier": null,
                 "findings-filter": null,
                 "member": null,
             },
-            "managedblockchain": { // Amazon Managed Blockchain
+            "managedblockchain": {
+                // Amazon Managed Blockchain
                 "invitations": null,
                 "members": null,
                 "networks": null,
                 "nodes": null,
                 "proposals": null,
             },
-            "mediaconnect": { // AWS Elemental MediaConnect
+            "mediaconnect": {
+                // AWS Elemental MediaConnect
                 "entitlement": null,
                 "flow": null,
                 "output": null,
                 "source": null,
             },
-            "mediaconvert": { // AWS Elemental MediaConvert
+            "mediaconvert": {
+                // AWS Elemental MediaConvert
                 "certificates": null,
                 "jobTemplates": null,
                 "jobs": null,
                 "presets": null,
                 "queues": null,
             },
-            "medialive": { // AWS Elemental MediaLive
-                "channel": () => `https://${this.region}.${this.console}/medialive/home?region=${this.region}#/channels/${this.resource}`,
+            "medialive": {
+                // AWS Elemental MediaLive
+                "channel": () =>
+                    `https://${this.region}.${this.console}/medialive/home?region=${this.region}#/channels/${this.resource}`,
                 "input": null,
                 "inputDevice": null,
                 "inputSecurityGroup": null,
@@ -784,48 +957,60 @@ class ARN {
                 "offering": null,
                 "reservation": null,
             },
-            "mediapackage": { // AWS Elemental MediaPackage
+            "mediapackage": {
+                // AWS Elemental MediaPackage
                 "channels": null,
                 "origin_endpoints": null,
             },
-            "mediapackage-vod": { // AWS Elemental MediaPackage VOD
+            "mediapackage-vod": {
+                // AWS Elemental MediaPackage VOD
                 "assets": null,
                 "packaging-configurations": null,
                 "packaging-groups": null,
             },
-            "mediastore": { // AWS Elemental MediaStore
+            "mediastore": {
+                // AWS Elemental MediaStore
                 "container": null,
             },
-            "mediatailor": { // AWS Elemental MediaTailor
+            "mediatailor": {
+                // AWS Elemental MediaTailor
                 "playbackConfiguration": null,
             },
-            "mgh": { // AWS Migration Hub
+            "mgh": {
+                // AWS Migration Hub
                 "progressUpdateStream": null,
             },
-            "mobilehub": { // AWS Mobile Hub
+            "mobilehub": {
+                // AWS Mobile Hub
                 "project": null,
             },
-            "mobiletargeting": { // Amazon Pinpoint
+            "mobiletargeting": {
+                // Amazon Pinpoint
                 "apps": null,
                 "recommenders": null,
                 "templates": null,
             },
-            "mq": { // Amazon MQ
+            "mq": {
+                // Amazon MQ
                 "broker": null,
                 "configuration": null,
             },
-            "neptune-db": { // Amazon Neptune
+            "neptune-db": {
+                // Amazon Neptune
             },
-            "networkmanager": { // Network Manager
+            "networkmanager": {
+                // Network Manager
                 "device": null,
                 "global-network": null,
                 "link": null,
                 "site": null,
             },
-            "opsworks": { // AWS OpsWorks
+            "opsworks": {
+                // AWS OpsWorks
                 "stack": null,
             },
-            "organizations": { // AWS Organizations
+            "organizations": {
+                // AWS Organizations
                 "account": null,
                 "handshake": null,
                 "organization": null,
@@ -833,12 +1018,14 @@ class ARN {
                 "policy": null,
                 "root": null,
             },
-            "outposts": { // AWS Outposts
+            "outposts": {
+                // AWS Outposts
                 "order": null,
                 "outpost": null,
                 "site": null,
             },
-            "personalize": { // Amazon Personalize
+            "personalize": {
+                // Amazon Personalize
                 "algorithm": null,
                 "campaign": null,
                 "dataset": null,
@@ -850,49 +1037,63 @@ class ARN {
                 "schema": null,
                 "solution": null,
             },
-            "pi": { // AWS Performance Insights
+            "pi": {
+                // AWS Performance Insights
                 "metrics": null,
             },
-            "polly": { // Amazon Polly
+            "polly": {
+                // Amazon Polly
                 "lexicon": null,
             },
-            "qldb": { // Amazon QLDB
+            "qldb": {
+                // Amazon QLDB
                 "ledger": null,
                 "stream": null,
             },
-            "quicksight": { // Amazon QuickSight
+            "quicksight": {
+                // Amazon QuickSight
                 "assignment": null,
                 "dashboard": null,
                 "group": null,
                 "template": null,
                 "user": null,
             },
-            "ram": { // AWS Resource Access Manager
+            "ram": {
+                // AWS Resource Access Manager
                 "permission": null,
                 "resource-share": null,
                 "resource-share-invitation": null,
             },
-            "rds": { // Amazon RDS
-                "cluster": () => `https://${this.console}/rds/home?region=${this.region}#database:id=${this.resource};is-cluster=true`,
+            "rds": {
+                // Amazon RDS
+                "cluster": () =>
+                    `https://${this.console}/rds/home?region=${this.region}#database:id=${this.resource};is-cluster=true`,
                 "cluster-endpoint": null,
                 "cluster-pg": null,
-                "cluster-snapshot": () => `https://${this.console}/rds/home?region=${this.region}#db-snapshot:id=${this.resource}`,
-                "db": () => `https://${this.console}/rds/home?region=${this.region}#database:id=${this.resource}`,
+                "cluster-snapshot": () =>
+                    `https://${this.console}/rds/home?region=${this.region}#db-snapshot:id=${this.resource}`,
+                "db": () =>
+                    `https://${this.console}/rds/home?region=${this.region}#database:id=${this.resource}`,
                 "db-proxy": null,
                 "es": null,
-                "og": () => `https://${this.console}/rds/home?region=${this.region}#option-group-details:option-group-name=${this.resource}`,
+                "og": () =>
+                    `https://${this.console}/rds/home?region=${this.region}#option-group-details:option-group-name=${this.resource}`,
                 "pg": null,
                 "ri": null,
                 "secgrp": null,
-                "snapshot": () => `https://${this.console}/rds/home?region=${this.region}#db-snapshot:id=${this.resource}`,
-                "subgrp": () => `https://${this.console}/rds/home?region=${this.region}#db-subnet-group:id=${this.resource}`,
+                "snapshot": () =>
+                    `https://${this.console}/rds/home?region=${this.region}#db-snapshot:id=${this.resource}`,
+                "subgrp": () =>
+                    `https://${this.console}/rds/home?region=${this.region}#db-subnet-group:id=${this.resource}`,
                 "target": null,
                 "target-group": null,
             },
-            "rds-db": { // Amazon RDS IAM Authentication
+            "rds-db": {
+                // Amazon RDS IAM Authentication
                 "dbuser": null,
             },
-            "redshift": { // Amazon Redshift
+            "redshift": {
+                // Amazon Redshift
                 "cluster": null,
                 "dbgroup": null,
                 "dbname": null,
@@ -908,15 +1109,18 @@ class ARN {
                 "snapshotschedule": null,
                 "subnetgroup": null,
             },
-            "rekognition": { // Amazon Rekognition
+            "rekognition": {
+                // Amazon Rekognition
                 "collection": null,
                 "project": null,
                 "streamprocessor": null,
             },
-            "resource-groups": { // AWS Resource Groups
+            "resource-groups": {
+                // AWS Resource Groups
                 "group": null,
             },
-            "robomaker": { // AWS RoboMaker
+            "robomaker": {
+                // AWS RoboMaker
                 "deployment-fleet": null,
                 "deployment-job": null,
                 "robot": null,
@@ -925,25 +1129,34 @@ class ARN {
                 "simulation-job": null,
                 "simulation-job-batch": null,
             },
-            "route53": { // Amazon Route 53
+            "route53": {
+                // Amazon Route 53
                 "change": null,
                 "delegationset": null,
-                "healthcheck": () => `https://${this.console}/route53/healthchecks/home`,
-                "hostedzone": () => `https://${this.console}/route53/home?#resource-record-sets:${this.resource}`,
+                "healthcheck": () =>
+                    `https://${this.console}/route53/healthchecks/home`,
+                "hostedzone": () =>
+                    `https://${this.console}/route53/home?#resource-record-sets:${this.resource}`,
                 "queryloggingconfig": null,
-                "trafficpolicy": () => `https://${this.console}/route53/trafficflow/home#/policy/${this.resource}`,
-                "trafficpolicyinstance": () => `https://${this.console}/route53/trafficflow/home#/modify-records/edit/${this.resource}`,
+                "trafficpolicy": () =>
+                    `https://${this.console}/route53/trafficflow/home#/policy/${this.resource}`,
+                "trafficpolicyinstance": () =>
+                    `https://${this.console}/route53/trafficflow/home#/modify-records/edit/${this.resource}`,
             },
-            "route53resolver": { // Amazon Route 53 Resolver
+            "route53resolver": {
+                // Amazon Route 53 Resolver
                 "resolver-endpoint": null,
                 "resolver-rule": null,
             },
-            "s3": { // Amazon S3
-                "": () => `https://s3.${this.console}/s3/buckets/${this.resource}`,
+            "s3": {
+                // Amazon S3
+                "": () =>
+                    `https://s3.${this.console}/s3/buckets/${this.resource}`,
                 "accesspoint": null,
                 "job": null,
             },
-            "sagemaker": { // Amazon SageMaker
+            "sagemaker": {
+                // Amazon SageMaker
                 "algorithm": null,
                 "app": null,
                 "automl-job": null,
@@ -972,41 +1185,52 @@ class ARN {
                 "workforce": null,
                 "workteam": null,
             },
-            "savingsplans": { // AWS Savings Plans
+            "savingsplans": {
+                // AWS Savings Plans
                 "savingsplan": null,
             },
-            "schemas": { // Amazon EventBridge Schemas
+            "schemas": {
+                // Amazon EventBridge Schemas
                 "discoverer": null,
                 "registry": null,
                 "schema": null,
             },
-            "sdb": { // Amazon SimpleDB
+            "sdb": {
+                // Amazon SimpleDB
                 "domain": null,
             },
-            "secretsmanager": { // AWS Secrets Manager
+            "secretsmanager": {
+                // AWS Secrets Manager
                 "secret": () => {
                     const arnSuffix = /-\w{6}$/;
                     if (!arnSuffix.test(this.resource)) {
-                        throw Error(`Secret ARN for "${this.resource}" appears invalid, should end with ${arnSuffix}`);
+                        throw Error(
+                            `Secret ARN for "${this.resource}" appears invalid, should end with ${arnSuffix}`,
+                        );
                     }
                     const name = this.resource.replace(arnSuffix, "");
                     return `https://${this.region}.${this.console}/${this.service}/${this.resource_type}?name=${name}`;
                 },
             },
-            "securityhub": { // AWS Security Hub
+            "securityhub": {
+                // AWS Security Hub
                 "hub": null,
                 "product": null,
             },
-            "serverlessrepo": { // AWS Serverless Application Repository
+            "serverlessrepo": {
+                // AWS Serverless Application Repository
                 "applications": null,
             },
-            "servicediscovery": { // AWS Cloud Map
+            "servicediscovery": {
+                // AWS Cloud Map
                 "namespace": null,
                 "service": null,
             },
-            "servicequotas": { // Service Quotas
+            "servicequotas": {
+                // Service Quotas
             },
-            "ses": { // Amazon SES
+            "ses": {
+                // Amazon SES
                 "configuration-set": null,
                 "custom-verification-email-template": null,
                 "dedicated-ip-pool": null,
@@ -1016,20 +1240,27 @@ class ARN {
                 "receipt-rule-set": null,
                 "template": null,
             },
-            "shield": { // AWS Shield
+            "shield": {
+                // AWS Shield
                 "attack": null,
                 "protection": null,
             },
-            "signer": { // AWS Code Signing for Amazon FreeRTOS
+            "signer": {
+                // AWS Code Signing for Amazon FreeRTOS
                 "": null,
             },
-            "sns": { // Amazon SNS
-                "": () => `https://${this.console}/sns/v3/home?region=${this.region}#/topic/${this.arn}`,
+            "sns": {
+                // Amazon SNS
+                "": () =>
+                    `https://${this.console}/sns/v3/home?region=${this.region}#/topic/${this.arn}`,
             },
-            "sqs": { // Amazon SQS
-                "": () => `https://${this.region}.${this.console}/sqs/v2/home?region=${this.region}#/queues/https%3A%2F%2Fsqs.${this.region}.amazonaws.com%2F${this.account}%2F${this.resource}`
+            "sqs": {
+                // Amazon SQS
+                "": () =>
+                    `https://${this.region}.${this.console}/sqs/v2/home?region=${this.region}#/queues/https%3A%2F%2Fsqs.${this.region}.amazonaws.com%2F${this.account}%2F${this.resource}`,
             },
-            "ssm": { // AWS Systems Manager
+            "ssm": {
+                // AWS Systems Manager
                 "association": null,
                 "automation-definition": null,
                 "automation-execution": null,
@@ -1046,33 +1277,43 @@ class ARN {
                 "windowtarget": null,
                 "windowtask": null,
             },
-            "states": { // AWS Step Functions
+            "states": {
+                // AWS Step Functions
                 "activity": null,
-                "execution": () => `https://${this.region}.${this.console}/states/home?region=${this.region}#/v2/executions/details/${this.string}`,
-                "stateMachine": () => `https://${this.region}.${this.console}/states/home?region=${this.region}#/statemachines/view/${this.string}`,
+                "execution": () =>
+                    `https://${this.region}.${this.console}/states/home?region=${this.region}#/v2/executions/details/${this.string}`,
+                "stateMachine": () =>
+                    `https://${this.region}.${this.console}/states/home?region=${this.region}#/statemachines/view/${this.string}`,
             },
-            "storagegateway": { // Amazon Storage Gateway
+            "storagegateway": {
+                // Amazon Storage Gateway
                 "gateway": null,
                 "share": null,
                 "tape": null,
             },
-            "sumerian": { // Amazon Sumerian
+            "sumerian": {
+                // Amazon Sumerian
                 "project": null,
             },
-            "swf": { // Amazon Simple Workflow Service
+            "swf": {
+                // Amazon Simple Workflow Service
                 "domain": null,
             },
-            "synthetics": { // Amazon CloudWatch Synthetics
+            "synthetics": {
+                // Amazon CloudWatch Synthetics
                 "canary": null,
             },
-            "transfer": { // AWS Transfer for SFTP
+            "transfer": {
+                // AWS Transfer for SFTP
                 "server": null,
                 "user": null,
             },
-            "trustedadvisor": { // AWS Trusted Advisor
+            "trustedadvisor": {
+                // AWS Trusted Advisor
                 "checks": null,
             },
-            "waf": { // AWS WAF
+            "waf": {
+                // AWS WAF
                 "bytematchset": null,
                 "geomatchset": null,
                 "ipset": null,
@@ -1086,7 +1327,8 @@ class ARN {
                 "webacl": null,
                 "xssmatchset": null,
             },
-            "waf-regional": { // AWS WAF Regional
+            "waf-regional": {
+                // AWS WAF Regional
                 "bytematchset": null,
                 "geomatchset": null,
                 "ipset": null,
@@ -1100,45 +1342,52 @@ class ARN {
                 "webacl": null,
                 "xssmatchset": null,
             },
-            "wafv2": {  // AWS WAF V2
+            "wafv2": {
+                // AWS WAF V2
                 "global": () => {
                     const resource = this.resource.replace("webacl/", "");
-                    return `https://${this.console}/wafv2/homev2/web-acl/${resource}/overview?region=global`
-                 },
-                 "regional": () => {
+                    return `https://${this.console}/wafv2/homev2/web-acl/${resource}/overview?region=global`;
+                },
+                "regional": () => {
                     const resource = this.resource.replace("webacl/", "");
-                    return `https://${this.console}/wafv2/homev2/web-acl/${resource}/overview?region=${this.region}`
-                 }
+                    return `https://${this.console}/wafv2/homev2/web-acl/${resource}/overview?region=${this.region}`;
+                },
             },
-            "wellarchitected": { // AWS Well-Architected Tool
+            "wellarchitected": {
+                // AWS Well-Architected Tool
                 "workload": null,
             },
-            "worklink": { // Amazon WorkLink
+            "worklink": {
+                // Amazon WorkLink
                 "fleet": null,
             },
-            "workmail": { // Amazon WorkMail
+            "workmail": {
+                // Amazon WorkMail
                 "organization": null,
             },
-            "workmailmessageflow": { // Amazon WorkMail Message Flow
+            "workmailmessageflow": {
+                // Amazon WorkMail Message Flow
                 "message": null,
             },
-            "workspaces": { // Amazon WorkSpaces
+            "workspaces": {
+                // Amazon WorkSpaces
                 "directory": null,
                 "workspace": null,
                 "workspacebundle": null,
                 "workspaceipgroup": null,
             },
-            "xray": { // AWS X-Ray
+            "xray": {
+                // AWS X-Ray
                 "group": null,
                 "sampling-rule": null,
             },
-        }
+        };
     }
 }
 
 // Running as command line script? (not in browser, and not as library)
 /* istanbul ignore if */
-if (typeof (require) !== 'undefined' && require.main === module) {
+if (typeof require !== "undefined" && require.main === module) {
     for (let i = 2; i < process.argv.length; i++) {
         try {
             console.log(new ARN(process.argv[i]).consoleLink);

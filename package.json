@@ -6,19 +6,20 @@
   "directories": {
     "test": "test"
   },
-  "dependencies": {
-  },
   "devDependencies": {
-    "mocha": "^8.0.1",
     "decache": "^4.6.0",
     "glob": "^7.1.6",
     "istanbul": "^0.4.5",
+    "mocha": "^8.0.1",
     "nyc": "^15.1.0",
+    "prettier": "3.10.3",
     "remap-istanbul": "^0.13.0",
     "unit.js": "^2.1.1"
   },
   "scripts": {
-    "test": "mocha"
+    "test": "mocha",
+    "format": "prettier --write . link2aws",
+    "format:check": "prettier --check . link2aws"
   },
   "repository": {
     "type": "git",

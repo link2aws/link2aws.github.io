@@ -1,0 +1,10 @@
+{
+    "tabWidth": 4,
+    "quoteProps": "preserve",
+    "overrides": [
+        {
+            "files": ["*.yml", "package.json"],
+            "options": { "tabWidth": 2 }
+        }
+    ]
+}
