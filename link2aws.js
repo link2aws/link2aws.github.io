@@ -153,13 +153,20 @@ class ARN {
             throw Error(`Bad ARN prefix ${this.prefix}`);
         }
 
-        var serviceConsoleLinkTemplates = this._linkTemplates[this.service];
-        if (typeof serviceConsoleLinkTemplates === "undefined") {
+        // Only look at own properties: names like "constructor" would otherwise
+        // find the built-ins that every object inherits.
+        const hasOwn = (obj, key) =>
+            Object.prototype.hasOwnProperty.call(obj, key);
+
+        if (!hasOwn(this._linkTemplates, this.service)) {
             throw Error(`AWS service ${this.service} unknown`);
         }
 
-        var template = serviceConsoleLinkTemplates[this.resource_type];
-        if (typeof template === "undefined" || !template) {
+        const templates = this._linkTemplates[this.service];
+        const template =
+            hasOwn(templates, this.resource_type) &&
+            templates[this.resource_type];
+        if (!template) {
             throw Error(
                 `AWS service ${this.service} resource type ${this.resource_type} not supported`,
             );
