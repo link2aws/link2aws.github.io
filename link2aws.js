@@ -1405,6 +1405,7 @@ if (typeof require !== "undefined" && require.main === module) {
             console.log(new ARN(process.argv[i]).consoleLink);
         } catch (e) {
             console.error(e);
+            process.exitCode = 1; // keep going, but report failure
         }
     }
 }
