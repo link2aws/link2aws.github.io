@@ -43,6 +43,7 @@
 
     "arn:aws:lambda:us-west-1:123456789012:function:my-lambda": "https://us-west-1.console.aws.amazon.com/lambda/home?region=us-west-1#/functions/my-lambda",
     "arn:aws:lambda:us-west-1:123456789012:function:my-lambda:*": "https://us-west-1.console.aws.amazon.com/lambda/home?region=us-west-1#/functions/my-lambda",
+    "arn:aws:lambda:us-west-1:123456789012:function:my-lambda:$LATEST": "https://us-west-1.console.aws.amazon.com/lambda/home?region=us-west-1#/functions/my-lambda",
     "arn:aws:lambda:us-west-1:123456789012:function:my-lambda:live": "https://us-west-1.console.aws.amazon.com/lambda/home?region=us-west-1#/functions/my-lambda/aliases/live",
     "arn:aws:lambda:us-west-1:123456789012:function:my-lambda:3/durable-execution/my-execution/a1b2c3": "https://us-west-1.console.aws.amazon.com/lambda/home?region=us-west-1#/functions/my-lambda/versions/3",
     "arn:aws:lambda:us-west-1:123456789012:layer:test": "https://us-west-1.console.aws.amazon.com/lambda/home?region=us-west-1#/layers/test/versions/1",
@@ -52,6 +53,7 @@
     "arn:aws:logs:us-east-2:123456789012:log-group:/aws/lambda/dev-hello:*": "https://us-east-2.console.aws.amazon.com/cloudwatch/home?region=us-east-2#logsV2:log-groups/log-group/$252Faws$252Flambda$252Fdev-hello",
     "arn:aws:logs:us-east-2:123456789012:log-group:test00_11-22/33.44#55:*": "https://us-east-2.console.aws.amazon.com/cloudwatch/home?region=us-east-2#logsV2:log-groups/log-group/test00_11-22$252F33.44$252355",
     "arn:aws:logs:us-west-2:123456789012:log-group:group:log-stream:stream/0103e0e7-52aa-4a3d-81dd-bfc27226fa54": "https://us-west-2.console.aws.amazon.com/cloudwatch/home?region=us-west-2#logsV2:log-groups/log-group/group/log-events/stream$252F0103e0e7-52aa-4a3d-81dd-bfc27226fa54",
+    "arn:aws:logs:us-west-2:123456789012:log-group:/aws/lambda/my-function:log-stream:2025/08/31/[$LATEST]3893xmpl7fac4485b47bb75b671a283c": "https://us-west-2.console.aws.amazon.com/cloudwatch/home?region=us-west-2#logsV2:log-groups/log-group/$252Faws$252Flambda$252Fmy-function/log-events/2025$252F08$252F31$252F$255B$2524LATEST$255D3893xmpl7fac4485b47bb75b671a283c",
     "arn:aws:logs:us-west-2:123456789012:log-group:group:log-stream:*": "https://us-west-2.console.aws.amazon.com/cloudwatch/home?region=us-west-2#logsV2:log-groups/log-group/group",
 
     "arn:aws:medialive:eu-west-1:123456789012:channel:5317689": "https://eu-west-1.console.aws.amazon.com/medialive/home?region=eu-west-1#/channels/5317689",
