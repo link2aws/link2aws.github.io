@@ -22,7 +22,7 @@ class ARN {
         // catch all invalid ARNs, as some resource types have
         // stricter rules. Please file an issue if you are aware
         // of a valid ARN that is rejected by this check.
-        if (!/^[a-zA-Z0-9:/+=,.@_*#\-]*$/.test(text)) {
+        if (!/^[a-zA-Z0-9:/+=,.@_*#$[\]\-]*$/.test(text)) {
             throw Error("ARN contains invalid characters");
         }
 
@@ -913,7 +913,8 @@ class ARN {
                     if (/^[0-9]+$/.test(qualifier)) {
                         // Alias names cannot consist of only digits.
                         suffix = `/versions/${qualifier}`;
-                    } else if (qualifier && !qualifier.includes("*")) {
+                    } else if (qualifier && !/[$*]/.test(qualifier)) {
+                        // $LATEST is what the function itself shows, * is a wildcard.
                         suffix = `/aliases/${qualifier}`;
                     }
                     return `https://${this.region}.${this.console}/lambda/home?region=${this.region}#/functions/${name}${suffix}`;
