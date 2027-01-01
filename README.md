@@ -99,7 +99,7 @@ npm run format
 
 ```
 npm install
-node_modules/nyc/bin/nyc.js --reporter=text node_modules/mocha/bin/mocha test/test.js
+npm run coverage
 ```
 
 ## Other languages
