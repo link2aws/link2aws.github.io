@@ -701,6 +701,8 @@ class ARN {
             },
             "events": {
                 // Amazon EventBridge
+                "connection": () =>
+                    `https://${this.region}.${this.console}/events/home?region=${this.region}#/connections/${this.pathFirst}`,
                 "event-bus": null,
                 "event-source": null,
                 "rule": null,
